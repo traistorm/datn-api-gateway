@@ -1,0 +1,53 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_UNIQUE
+        - name: CoreFilterFactory
+          args:
+            preFilter: true
+            urlValidateToken: /auth/api/auth/validate-token
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: ["http://localhost","http://localhost:4200"]
+            allowedHeaders: "*"
+            allowedMethods: "*"
+            exposedHeaders: "*"
+      routes:
+        - id: auth_service
+          uri: http://localhost:8081/
+          predicates:
+            - Path=/auth/api/**
+
+        - id: core_service
+          uri: http://localhost:8082/
+          predicates:
+            - Path=/api/**
+
+application:
+  baseUrl:
+    dacAuth: http://localhost:8081
+  whitelist: ['/api/template','/api/sample','/api/download','/api/simple-upload',
+              '/manufacturing-data/api/template','/manufacturing-data/api/sample','/manufacturing-data/api/download','/manufacturing-data/api/simple-upload',
+              '/teleqmanufacturing-data/api/template','/teleqmanufacturing-data/api/sample','/teleqmanufacturing-data/api/download','/teleqmanufacturing-data/api/simple-upload',
+              '/warranty/api/template','/warranty/api/sample','/warranty/api/download','/warranty/api/simple-upload',
+              '/sc/api/template','/sc/api/sample','/sc/api/download','/sc/api/simple-upload', '/sc/api/view',
+              '/mes/api/template','/mes/api/sample','/mes/api/download','/mes/api/simple-upload',
+              '/smart-qc/api/template','/smart-qc/api/sample','/smart-qc/api/download','/smart-qc/api/simple-upload',
+              '/initiative/api/template','/initiative/api/sample','/initiative/api/download','/initiative/api/simple-upload','/initiative/api/landing-page']
+  privateKey: 'OHzTKhiHyhphf4L2Kqwavw=='
+  privateToken: 'eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6Mjc2MDQxNDMxODcsInNjb3BlIjpbIlJPTEVfU1lTVEVNX0FETUlOIiwiUk9MRV9EQUMiXSwidGVuYW50X2lkIjowLCJ1c2VyX2lkIjoxfQ.I8AUaea_DpBiqfyvdswcZGBiTJ2DrPkl8rRzcR4oJXs4GXzyPzo2SoGGZDfcJW8KKNPvhUhHHa2nOYq2NC4Gow'
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    vnpt.tech: DEBUG
+    org.hibernate.cache.jcache.access.AbstractReadWriteRegionAccessStrategy: OFF
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} : %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} : %msg%n"
+  file: api-gateway.log
